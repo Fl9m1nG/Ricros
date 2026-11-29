@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080b15">
+  <meta name="description" content="Play Never Gonna Give You Up in Ricros, an offline rhythm game.">
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <title>Ricros</title>
+</head>
+<body data-difficulty="ez">
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <strong class="brand-type">Ricros</strong>
+      </div>
+      <div class="header-controls">
+        <button type="button" class="quiet-button" id="help-open"><span class="icon icon-help" aria-hidden="true">?</span><span>How to Play</span></button>
+        <button type="button" class="quiet-button" id="settings-open"><span class="icon icon-settings" aria-hidden="true"></span><span>Settings</span></button>
+      </div>
+    </div>
+  </header>
+
+  <main class="library" id="library">
+    <section class="feature" id="feature" aria-labelledby="track-title">
+      <div class="feature-art" id="feature-art">
+        <img class="feature-cover" src="rick-cover.png" alt="Black dress shoe and white trouser leg">
+        <div class="cover-traces" aria-hidden="true"></div>
+        <span class="art-corner art-corner-tl" aria-hidden="true"></span><span class="art-corner art-corner-br" aria-hidden="true"></span>
+        <button type="button" class="preview-button" id="preview-button" aria-pressed="false"><span class="icon icon-play" aria-hidden="true"></span><span id="preview-label">Preview</span></button>
+        <div class="art-wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+      <div class="feature-info">
+        <div class="track-type" id="track-type">Dance-pop</div>
+        <h1 id="track-title">Never Gonna Give You Up</h1>
+        <p class="track-artist" id="track-artist">Rick Astley</p>
+        <dl class="track-metadata">
+          <div><dt>Tempo</dt><dd><span id="track-bpm"></span> <small>BPM</small></dd></div>
+          <div><dt>Length</dt><dd id="track-duration"></dd></div>
+          <div><dt>Best Score</dt><dd id="track-best">—</dd></div>
+        </dl>
+        <div class="difficulty-label" id="difficulty-label">Difficulty</div>
+        <div class="difficulty-options" id="difficulties" role="group" aria-labelledby="difficulty-label" aria-describedby="difficulty-summary"></div>
+        <p class="difficulty-summary" id="difficulty-summary" aria-live="polite">Follow the original beat.</p>
+        <div class="recording-panel" id="recording-panel">
+          <div role="group" aria-label="Chorus note keys">
+            <div class="vocal-keys"><span>GIVE <kbd>D</kbd></span><span>YOU <kbd>F</kbd></span><span>UP <kbd>J</kbd></span></div>
+            <div class="vocal-keys"><span>LET <kbd>D</kbd></span><span>YOU <kbd>F</kbd></span><span>DOWN <kbd>J</kbd></span></div>
+          </div>
+          <details id="recording-sync" hidden>
+            <summary>Beat Sync</summary>
+            <div class="recording-fields">
+              <label for="recording-bpm">Tempo (BPM)<input id="recording-bpm" type="number" min="60" max="200" step="0.01" inputmode="decimal"></label>
+              <label for="recording-phase">Beat Offset (ms)<input id="recording-phase" type="number" min="0" step="1" inputmode="numeric"></label>
+              <label for="recording-vocal-offset">Vocal Offset (ms)<input id="recording-vocal-offset" type="number" min="-240000" max="240000" step="1" inputmode="numeric" aria-describedby="recording-sync-hint"></label>
+            </div>
+            <small id="recording-sync-hint">Use Vocal Offset to line the word notes up with your recording. Positive values move them later.</small>
+          </details>
+        </div>
+        <button type="button" class="start-button" id="start-button"><span class="icon icon-play" aria-hidden="true"></span><span id="start-label">Play</span></button>
+      </div>
+    </section>
+    <p class="notice" id="notice" role="status" hidden></p>
+
+    <footer class="library-footer"><span><kbd>D</kbd><kbd>F</kbd><kbd>J</kbd><kbd>K</kbd> Hit notes</span><span><kbd>Esc</kbd> Pause</span><span class="touch-hint">On touchscreens, tap, hold, or swipe notes</span></footer>
+  </main>
+
+  <section class="game-view" id="game-view" aria-label="Gameplay" hidden>
+    <video class="game-background" id="game-background" data-src="rick-dancing.mp4" muted playsinline preload="auto" aria-hidden="true" hidden></video>
+    <canvas id="game-canvas" aria-label="Rhythm game playfield" tabindex="-1"></canvas>
+    <div class="game-shade" aria-hidden="true"></div>
+    <div class="play-progress" role="progressbar" aria-label="Track progress" aria-valuenow="0" id="play-progress"><span id="progress-fill"></span></div>
+    <div class="game-hud">
+      <div class="game-track">
+        <button type="button" class="pause-button" id="pause-button" aria-label="Pause"><span class="icon icon-pause" aria-hidden="true"></span></button>
+        <div><strong id="game-title"></strong><span id="game-difficulty"></span></div>
+      </div>
+      <div class="game-combo" id="combo-group" hidden><strong id="game-combo">0</strong><span>COMBO</span></div>
+      <div class="game-score"><strong id="game-score">0000000</strong><span id="game-accuracy">100.00%</span></div>
+    </div>
+    <p class="timing-notice" id="timing-notice" role="status" hidden></p>
+    <p class="timing-notice timing-notice--line" id="sync-notice" role="status" hidden>press SPACE to syncronize</p>
+  </section>
+
+  <dialog class="modal" id="help-dialog" aria-labelledby="help-title">
+    <div class="modal-heading"><h2 id="help-title">How to Play</h2><form method="dialog"><button type="submit" class="close-button" aria-label="Close">×</button></form></div>
+    <p>Hit each note as it reaches the judgment line. The line moves and rotates with the music.</p>
+    <p>In IN, press <kbd>Space</kbd> to slow down the second track after 0:05. Drop below the original speed to sync both tracks and restart the speedup.</p>
+    <p>The IN run ends when the second track finishes. Only notes due by then count toward your score.</p>
+    <div class="control-keys"><span><kbd>D</kbd><kbd>F</kbd><kbd>J</kbd><kbd>K</kbd></span><span>Match the four positions along the line.</span></div>
+    <dl class="note-guide">
+      <div><dt><i class="sample-note sample-tap" aria-hidden="true"></i>Tap</dt><dd>Press the matching key or tap the note.</dd></div>
+      <div><dt><i class="sample-note sample-hold" aria-hidden="true"></i>Hold</dt><dd>Hold the key or keep touching until the tail passes the line.</dd></div>
+      <div><dt><i class="sample-note sample-drag" aria-hidden="true"></i>Drag</dt><dd>Hold the key early or slide your finger along the line to catch the note.</dd></div>
+      <div><dt><i class="sample-note sample-flick" aria-hidden="true"></i>Flick</dt><dd>Press the matching key or swipe sideways across the note.</dd></div>
+    </dl>
+    <form method="dialog"><button type="submit" class="dialog-primary">Got It</button></form>
+  </dialog>
+
+  <dialog class="modal" id="settings-dialog" aria-labelledby="settings-title">
+    <div class="modal-heading"><h2 id="settings-title">Settings</h2><form method="dialog"><button type="submit" class="close-button" aria-label="Close">×</button></form></div>
+    <div class="setting"><label for="volume-input">Music Volume</label><output id="volume-value" for="volume-input"></output><input type="range" id="volume-input" min="0" max="100" step="1"></div>
+    <div class="setting"><label for="speed-input">Note Speed</label><output id="speed-value" for="speed-input"></output><input type="range" id="speed-input" min="0.65" max="1.75" step="0.05"></div>
+    <div class="setting"><label for="offset-input">Timing Offset</label><output id="offset-value" for="offset-input"></output><input type="range" id="offset-input" min="-200" max="200" step="5" aria-describedby="offset-hint"><small id="offset-hint">Increase this value if hits register late when you play to the beat.</small></div>
+    <label class="check-setting" for="hits-input">Hit Sounds<input type="checkbox" id="hits-input"></label>
+    <div class="modal-actions"><button type="button" class="dialog-secondary" id="settings-reset">Reset to Defaults</button><form method="dialog"><button type="submit" class="dialog-primary">Done</button></form></div>
+  </dialog>
+
+  <dialog class="modal game-modal" id="pause-dialog" aria-labelledby="pause-title">
+    <div class="modal-heading"><h2 id="pause-title">Paused</h2></div>
+    <p id="pause-track"></p>
+    <button type="button" class="dialog-primary" id="continue-button">Resume</button>
+    <div class="modal-actions"><button type="button" class="dialog-secondary" id="restart-pause">Restart</button><button type="button" class="dialog-secondary" id="exit-pause">Back to Song</button></div>
+  </dialog>
+
+  <dialog class="modal game-modal result-modal" id="result-dialog" aria-labelledby="result-title">
+    <div class="modal-heading"><h2 id="result-title">Results</h2><span class="result-record" id="result-record" hidden>New Record</span></div>
+    <p id="result-track"></p>
+    <div class="result-main"><div><span>Score</span><strong id="result-score"></strong></div><strong class="result-rank" id="result-rank" aria-label="Rank"></strong></div>
+    <dl class="result-stats">
+      <div><dt>Accuracy</dt><dd id="result-accuracy"></dd></div><div><dt>Max Combo</dt><dd id="result-combo"></dd></div>
+      <div><dt>PERFECT</dt><dd id="result-perfect"></dd></div><div><dt>GOOD</dt><dd id="result-good"></dd></div><div><dt>MISS</dt><dd id="result-miss"></dd></div>
+    </dl>
+    <p class="result-unlock" id="result-unlock" role="status" hidden>HD and IN unlocked.</p>
+    <div class="modal-actions"><button type="button" class="dialog-secondary" id="exit-result">Back to Song</button><button type="button" class="dialog-primary" id="restart-result">Play Again</button></div>
+  </dialog>
+
+  <script src="import-track.js"></script>
+  <script src="in-fall-sequences.js"></script>
+  <script src="import-chart.js"></script>
+  <script src="rick-audio.js"></script>
+  <script src="game.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
